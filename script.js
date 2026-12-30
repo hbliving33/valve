@@ -154,6 +154,12 @@ if (form) {
     const topic = [data.get("division"), data.get("need")].filter(Boolean).join(", ") || data.get("topic") || "Anyone";
 
     if (data.get("_honey")) { form.reset(); status.textContent = "Thanks.  Your message was sent."; return; }   // bots fill hidden fields
+    const need = form.querySelector("select[name=need]");
+    if (need && !need.value) {
+      status.textContent = "Choose what it's about, then send again.";
+      need.focus();
+      return;
+    }
     if (!name || !email || !message) {
       status.textContent = "Fill in your name, email and message, then send again.";
       return;
