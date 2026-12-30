@@ -143,6 +143,10 @@ document.querySelectorAll("[data-stage]").forEach((stage) => {
 const form = document.getElementById("contact-form");
 if (form) {
   const status = document.getElementById("form-status");
+  form.addEventListener("input", (e) => {
+    const box = e.target, note = document.getElementById(`err-${box.name}`);
+    if (note && box.value.trim()) { note.remove(); box.classList.remove("bad"); box.style.borderColor = ""; box.removeAttribute("aria-invalid"); box.removeAttribute("aria-describedby"); }
+  });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const site = form.dataset.site || "valve";
@@ -154,20 +158,30 @@ if (form) {
     const topic = [data.get("division"), data.get("need")].filter(Boolean).join(", ") || data.get("topic") || "Anyone";
 
     if (data.get("_honey")) { form.reset(); status.textContent = "Thanks.  Your message was sent."; return; }   // bots fill hidden fields
+    // every missing box gets a red edge and its own message, so Send never looks dead
+    form.querySelectorAll(".err").forEach((x) => x.remove());
+    form.querySelectorAll(".bad").forEach((x) => { x.classList.remove("bad"); x.style.borderColor = ""; x.removeAttribute("aria-invalid"); x.removeAttribute("aria-describedby"); });
+    const wrong = [];
+    const flag = (box, text) => {
+      if (!box) return;
+      const note = document.createElement("span");
+      note.className = "err"; note.id = `err-${box.name}`; note.textContent = text; note.style.color = "#B71C1C"; box.style.borderColor = "#C62828"; // also red on pages without these styles
+      box.classList.add("bad"); box.setAttribute("aria-invalid", "true"); box.setAttribute("aria-describedby", note.id);
+      box.after(note); wrong.push(box);
+    };
     const need = form.querySelector("select[name=need]");
-    if (need && !need.value) {
-      status.textContent = "Choose what it's about, then send again.";
-      need.focus();
+    if (need && !need.value) flag(need, "Choose what it's about.");
+    if (!name) flag(form.querySelector("input[name=name]"), "Enter your name.");
+    if (!email) flag(form.querySelector("input[name=email]"), "Enter your email.");
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) flag(form.querySelector("input[name=email]"), "Check your email.  It should look like name@example.com.");
+    if (!message) flag(form.querySelector("textarea[name=message]"), "Write a short message.");
+    if (wrong.length) {
+      status.className = "no";
+      status.textContent = "Not sent yet.  Fill in the boxes marked in red.";
+      wrong[0].focus();
       return;
     }
-    if (!name || !email || !message) {
-      status.textContent = "Fill in your name, email and message, then send again.";
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      status.textContent = "Check your email address.  It should look like name@example.com.";
-      return;
-    }
+    status.className = "";
 
     const send = form.querySelector("button[type=submit]");
     send.disabled = true; send.textContent = "Sending...";
@@ -194,8 +208,10 @@ if (form) {
       const keep = form.querySelector("#to") ? [form.querySelector("#to").value, form.querySelector("#about").value] : null;
       form.reset();
       if (keep) { form.querySelector("#to").value = keep[0]; form.querySelector("#about").value = keep[1]; form.querySelector("input[name=name]").value = name; form.querySelector("input[name=email]").value = email; }
+      status.className = "yes";
       status.textContent = "Thanks.  Your message was sent, and we'll get back to you soon.";
     } else {
+      status.className = "no";
       status.textContent = "Sorry, the message didn't go through.  Please try again in a minute.";
     }
   });
