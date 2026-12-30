@@ -4,7 +4,10 @@ Website for valvepartners.com.  VALVE is the family: Vincent, Ayden, Lauren, Vic
 
 ## Pages
 
-- `index.html`: home page and the five partners
+- `index.html`: home page of the company, Valve Partners, with its two businesses under it
+- `well-run-it.html`: the IT service
+- `software.html`: software development and the Hub
+- `family.html`: the earlier home page with the five partners, at valvepartners.com/family
 - `contact.html`: the one contact form.  Every "Contact Vicki" style link opens it as `contact.html?to=vicki`, so the person is already picked.  Lauren's links can add `&about=sourdough` or `&about=soccer`.
 - `buttons.html`: button style options page, six numbered styles (not linked from the menu)
 - `tutoring.html`: Ayden's tutoring page (Humboldt County)
@@ -12,7 +15,11 @@ Website for valvepartners.com.  VALVE is the family: Vincent, Ayden, Lauren, Vic
 - `logos.html`: logo options page (not linked from the menu)
 - `lauren.html`: Lauren's page, bread and soccer training (bread photos go in `assets/lauren/`)
 
+The first three pages carry their own styles and use `script.js` for the contact form.  Their pictures are in `img/`, made for this site, so no license is needed.
+
 ## Logo
+
+The three company pages use the VE logo (inside the pages, icon in `img/mark.svg`).  The family pages keep the one below.
 
 Chosen logo: "Under One Roof" in Gold on Navy (option H4).  Colors: navy #1B1F3B, soft blues #E9EEF6 #C8D4E6 #A6B9D6 #86A0C6, white, gold #C9A227.
 
