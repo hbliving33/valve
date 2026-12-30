@@ -5,7 +5,8 @@ Website for valvepartners.com.  VALVE is the family: Vincent, Ayden, Lauren, Vic
 ## Pages
 
 - `index.html`: home page of the company, Valve Partners, with its two businesses under it
-- `well-run-it.html`: the IT service
+- `tidegate.html`: the IT service, Tidegate Technology
+- `well-run-it.html`: old address, sends people on to `tidegate.html`
 - `software.html`: software development and the Hub
 - `family.html`: the earlier home page with the five partners, at valvepartners.com/family
 - `contact.html`: the one contact form.  Every "Contact Vicki" style link opens it as `contact.html?to=vicki`, so the person is already picked.  Lauren's links can add `&about=sourdough` or `&about=soccer`.
