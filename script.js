@@ -150,7 +150,8 @@ if (form) {
     const name = (data.get("name") || "").trim();
     const email = (data.get("email") || "").trim();
     const message = (data.get("message") || "").trim();
-    const topic = data.get("topic") || "Anyone";
+    const phone = (data.get("phone") || "").trim();   // optional
+    const topic = [data.get("division"), data.get("need")].filter(Boolean).join(", ") || data.get("topic") || "Anyone";
 
     if (data.get("_honey")) { form.reset(); status.textContent = "Thanks.  Your message was sent."; return; }   // bots fill hidden fields
     if (!name || !email || !message) {
@@ -167,7 +168,7 @@ if (form) {
     status.textContent = "";
 
     const dbSite = ["ayden", "lauren"].includes(site) ? site : "valve";   // the database keeps its original labels; the topic says who it's for
-    const row = { site: dbSite, name, email, topic, message, page: location.pathname };
+    const row = { site: dbSite, name, email, topic, message: phone ? `${message}\n\nPhone: ${phone}` : message, page: location.pathname };
     const db = fetch(`${SB_URL}/rest/v1/contact_requests`, {
       method: "POST",
       headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -177,7 +178,7 @@ if (form) {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ access_key: MAIL_KEY[site] || MAIL_KEY.valve, subject: `Valve Partners website: message for ${topic}`, from_name: "Valve Partners website",
-        replyto: email, Name: name, Email: email, For: topic, Message: message, Page: location.pathname }),
+        replyto: email, Name: name, Email: email, ...(phone ? { Phone: phone } : {}), For: topic, Message: message, Page: location.pathname }),
     }).then((r) => r.ok).catch(() => false);
 
     const [a, b] = await Promise.all([db, mail]);
