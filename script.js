@@ -142,6 +142,9 @@ document.querySelectorAll("[data-stage]").forEach((stage) => {
 
 const form = document.getElementById("contact-form");
 if (form) {
+  // links from the Tidegate page open the form with Tidegate already picked
+  const division = form.querySelector("select[name=division]");
+  if (division && new URLSearchParams(location.search).get("for") === "tidegate") division.value = "Tidegate Technology";
   const status = document.getElementById("form-status");
   form.addEventListener("input", (e) => {
     const box = e.target, note = document.getElementById(`err-${box.name}`);
@@ -157,7 +160,7 @@ if (form) {
     const phone = (data.get("phone") || "").trim();   // optional
     const topic = [data.get("division"), data.get("need")].filter(Boolean).join(", ") || data.get("topic") || "Anyone";
 
-    if (data.get("_honey")) { form.reset(); status.textContent = "Thanks.  Your message was sent."; return; }   // bots fill hidden fields
+    if (data.get("_honey")) { form.reset(); status.textContent = "Thank you.  Your message was sent."; return; }   // bots fill hidden fields
     // every missing box gets a red edge and its own message, so Send never looks dead
     form.querySelectorAll(".err").forEach((x) => x.remove());
     form.querySelectorAll(".bad").forEach((x) => { x.classList.remove("bad"); x.style.borderColor = ""; x.removeAttribute("aria-invalid"); x.removeAttribute("aria-describedby"); });
@@ -197,7 +200,7 @@ if (form) {
     const mail = fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ access_key: MAIL_KEY[site] || MAIL_KEY.valve, subject: `Valve Partners website: message for ${topic}`, from_name: "Valve Partners website",
+      body: JSON.stringify({ access_key: MAIL_KEY[site] || MAIL_KEY.valve, subject: need ? "Valve Partners Website: New Message!" : `Valve Partners website: message for ${topic}`, from_name: "Valve Partners",
         replyto: email, Name: name, Email: email, ...(phone ? { Phone: phone } : {}), For: topic, Message: message, Page: location.pathname }),
     }).then((r) => r.ok).catch(() => false);
 
@@ -205,11 +208,12 @@ if (form) {
     send.disabled = false; send.textContent = "Send message";
     if (a || b) {
       try { localStorage.setItem("valve-contact", JSON.stringify({ name, email })); } catch (e) {}
+      if (need) { location.href = "thank-you.html"; return; }   // the main form has its own thank you page
       const keep = form.querySelector("#to") ? [form.querySelector("#to").value, form.querySelector("#about").value] : null;
       form.reset();
       if (keep) { form.querySelector("#to").value = keep[0]; form.querySelector("#about").value = keep[1]; form.querySelector("input[name=name]").value = name; form.querySelector("input[name=email]").value = email; }
       status.className = "yes";
-      status.textContent = "Thanks.  Your message was sent, and we'll get back to you soon.";
+      status.textContent = "Thank you.  Your message was sent, and we'll get back to you soon.";
     } else {
       status.className = "no";
       status.textContent = "Sorry, the message didn't go through.  Please try again in a minute.";
