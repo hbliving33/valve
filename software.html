@@ -136,7 +136,7 @@ body{container-type:inline-size}
 .calc .ksum{margin:0;color:#1F2A5C;font-weight:700;font-size:20px}.calc .ksum strong{display:block;margin-top:8px;font:800 46px/1 Montserrat,Arial,sans-serif;font-variant-numeric:tabular-nums}
 .calc ol{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}.calc li{display:contents}.calc li b{font-weight:600;font-size:17px}.calc s{display:block;height:28px;width:var(--p);background:#1F2A5C}.calc ol.no s{width:0}.calc li strong{font:800 22px/1 Montserrat,Arial,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
 .calc .hub{margin:0;padding-top:16px;border-top:5px solid #FFD60A;font-size:18px;color:#1F2A5C}.calc .hub b{display:block;font:800 22px/1 Montserrat,Arial,sans-serif;margin-bottom:8px}.calc .hub a{color:#2F4FC4;font-weight:700;white-space:nowrap}
-.cs .fn{font-size:15px;color:#454E75;margin-top:14px}
+.calc input::placeholder{color:#6B7391;opacity:1}.cs .fn{font-size:15px;color:#454E75;margin-top:14px}
 @media(min-width:901px) and (max-width:1200px){.cs .c3{gap:24px 36px}.cs .c3 h3{font-size:21px}}
 @media(min-width:901px) and (max-width:1200px){.calc .kh,.calc .kout>div{padding:0 24px}.calc .kq{font-size:26px;padding:0 24px}.calc label{grid-template-columns:minmax(0,1fr) 104px;gap:8px}.calc .kn{font-size:16px;gap:4px 8px}.calc em{font-size:12px;padding:3px 5px}.calc .kout h3{font-size:20px}}
 @media(min-width:901px){.calc .kl{min-height:2.8em}}
@@ -161,6 +161,7 @@ header nav{margin-left:auto}.signin{position:relative;font-size:14px;font-weight
 <label><span class="kn"><b>Project management</b><em class="rd">Ready to install</em></span><span class="kb"><i>$</i><input type="number" min="0" max="99999" step="any" value="110" inputmode="decimal"></span></label>
 <label><span class="kn"><b>Board portal</b><em class="cu">Custom built</em></span><span class="kb"><i>$</i><input type="number" min="0" max="99999" step="any" value="165" inputmode="decimal"></span></label>
 <label><span class="kn"><b>CRM</b><em class="cu">Custom built</em></span><span class="kb"><i>$</i><input type="number" min="0" max="99999" step="any" value="125" inputmode="decimal"></span></label>
+<label><span class="kn"><b>Other</b><em class="cu">Custom built</em></span><span class="kb"><i>$</i><input type="number" min="0" max="99999" step="any" placeholder="0" inputmode="decimal"></span></label>
 </div></div></div>
 <div class="kout" aria-live="polite"><div class="kt"><p class="ksum">Total each month<strong id="y0"></strong></p><p class="hub"><b>The Hub</b>Paid once, with the add-ons you pick.  <a href="contact-us.html">Ask for your price</a></p></div>
 <div><h3>What your subscriptions add up to</h3><ol><li><b>1 year</b><s style="--p:20%"></s><strong id="y1"></strong></li><li><b>3 years</b><s style="--p:60%"></s><strong id="y3"></strong></li><li><b>5 years</b><s style="--p:100%"></s><strong id="y5"></strong></li></ol></div></div></div>
