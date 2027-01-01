@@ -140,6 +140,7 @@ document.querySelectorAll("[data-stage]").forEach((stage) => {
   });
 });
 
+let savedRow = "";   // the last message the database accepted
 const form = document.getElementById("contact-form");
 if (form) {
   // links from the Tidegate page open the form with Tidegate already picked
@@ -192,32 +193,31 @@ if (form) {
 
     const dbSite = ["ayden", "lauren"].includes(site) ? site : "valve";   // the database keeps its original labels; the topic says who it's for
     const row = { site: dbSite, name, email, topic, message: phone ? `${message}\n\nPhone: ${phone}` : message, page: location.pathname };
-    const db = fetch(`${SB_URL}/rest/v1/contact_requests`, {
-      method: "POST",
+    // a second press after a failed email sends only the email, the saved copy isn't stored twice
+    const mark = JSON.stringify(row);
+    const db = mark === savedRow ? true : fetch(`${SB_URL}/rest/v1/contact_requests`, {
+      method: "POST", signal: AbortSignal.timeout(20000),
       headers: { apikey: SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify(row),
     }).then((r) => r.ok).catch(() => false);
-    const mail = fetch("https://api.web3forms.com/submit", {
-      method: "POST",
+    const sendMail = () => fetch("https://api.web3forms.com/submit", {
+      method: "POST", signal: AbortSignal.timeout(20000),
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ access_key: MAIL_KEY[site] || MAIL_KEY.valve, subject: need ? "Valve Partners Website: New Message!" : `Valve Partners website: message for ${topic}`, from_name: "Valve Partners",
         replyto: email, Name: name, Email: email, ...(phone ? { Phone: phone } : {}), For: topic, Message: message, Page: location.pathname }),
-    }).then((r) => r.ok).catch(() => false);
+    }).then(async (r) => r.ok && (await r.json()).success === true).catch(() => false);
 
-    const [a, b] = await Promise.all([db, mail]);
+    // the email tells us a message came in, so it gets a second try
+    const mail = sendMail().then((ok) => ok || new Promise((go) => setTimeout(go, 1500)).then(sendMail));
+
+    const [saved, mailed] = await Promise.all([db, mail]);
+    savedRow = saved ? mark : "";
     send.disabled = false; send.textContent = "Send message";
-    if (a || b) {
-      try { localStorage.setItem("valve-contact", JSON.stringify({ name, email })); } catch (e) {}
-      if (need) { location.href = "thank-you.html"; return; }   // the main form has its own thank you page
-      const keep = form.querySelector("#to") ? [form.querySelector("#to").value, form.querySelector("#about").value] : null;
-      form.reset();
-      if (keep) { form.querySelector("#to").value = keep[0]; form.querySelector("#about").value = keep[1]; form.querySelector("input[name=name]").value = name; form.querySelector("input[name=email]").value = email; }
-      status.className = "yes";
-      status.textContent = "Thank you.  Your message was sent, and we'll get back to you soon.";
-    } else {
-      status.className = "no";
-      status.textContent = "Sorry, the message didn't go through.  Please try again in a minute.";
-    }
+    if (mailed) { location.href = "thank-you.html"; return; }   // "thank you" only when the email really went out
+    status.className = "no";
+    status.textContent = saved
+      ? "We saved your message, but our email alert failed.  Please also write to info@valvepartners.com, so we see it right away."
+      : "Sorry, the message didn't go through.  Please try again in a minute, or write to info@valvepartners.com.";
   });
 }
 
