@@ -9,8 +9,8 @@ const form = document.getElementById("contact-form");
 if (form) {
   const status = document.getElementById("form-status");
   form.addEventListener("input", (e) => {
-    const box = e.target, note = document.getElementById(`err-${box.name}`);
-    if (note && box.value.trim()) { note.remove(); box.classList.remove("bad"); box.style.borderColor = ""; box.removeAttribute("aria-invalid"); box.removeAttribute("aria-describedby"); }
+    const box = e.target.closest("fieldset") || e.target, note = document.getElementById(`err-${box.name}`);
+    if (note && e.target.value.trim()) { note.remove(); box.classList.remove("bad"); box.style.borderColor = ""; box.removeAttribute("aria-invalid"); box.removeAttribute("aria-describedby"); }
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -20,6 +20,7 @@ if (form) {
     const message = (data.get("message") || "").trim();
     const phone = (data.get("phone") || "").trim();   // optional
     const topic = data.get("need") || "Not picked";
+    const customer = data.get("customer") || "";   // Yes or No
 
     if (data.get("_honey")) { form.reset(); status.textContent = "Thank you.  Your message was sent."; return; }   // only automated senders fill the hidden box
     // every missing box gets a red edge and its own message, so Send never looks dead
@@ -35,6 +36,8 @@ if (form) {
     };
     const need = form.querySelector("select[name=need]");
     if (need && !need.value) flag(need, "Choose what it's about.");
+    const cust = form.querySelector("fieldset[name=customer]");
+    if (cust && !customer) flag(cust, "Choose yes or no.");
     if (!name) flag(form.querySelector("input[name=name]"), "Enter your name.");
     if (!email) flag(form.querySelector("input[name=email]"), "Enter your email.");
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) flag(form.querySelector("input[name=email]"), "Check your email.  It should look like name@example.com.");
@@ -42,7 +45,7 @@ if (form) {
     if (wrong.length) {
       status.className = "no";
       status.textContent = "Not sent yet.  Fill in the boxes marked in red.";
-      wrong[0].focus();
+      (wrong[0].querySelector("input") || wrong[0]).focus();
       return;
     }
     if (Date.now() - opened < 3000) {   // nobody fills the form in three seconds
@@ -55,7 +58,8 @@ if (form) {
     send.disabled = true; send.textContent = "Sending...";
     status.textContent = "";
 
-    const row = { site: "valve", name, email, topic, message: phone ? `${message}\n\nPhone: ${phone}` : message, page: location.pathname };
+    const extra = [customer && `Existing customer: ${customer}`, phone && `Phone: ${phone}`].filter(Boolean).join("\n");
+    const row = { site: "valve", name, email, topic, message: extra ? `${message}\n\n${extra}` : message, page: location.pathname };
     // a second press after a failed email sends only the email, the saved copy isn't stored twice
     const mark = JSON.stringify(row);
     const db = mark === savedRow ? true : fetch(`${SB_URL}/rest/v1/contact_requests`, {
@@ -67,7 +71,7 @@ if (form) {
       method: "POST", signal: AbortSignal.timeout(20000),
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ access_key: MAIL_KEY, subject: "Valve Partners Website: New Message!", from_name: "Valve Partners",
-        replyto: email, Name: name, Email: email, ...(phone ? { Phone: phone } : {}), "What it's about": topic, Message: message, Page: location.pathname }),
+        replyto: email, Name: name, Email: email, ...(phone ? { Phone: phone } : {}), "What it's about": topic, ...(customer ? { "Existing customer": customer } : {}), Message: message, Page: location.pathname }),
     }).then(async (r) => r.ok && (await r.json()).success === true).catch(() => false);
     // the email tells us a message came in, so it gets a second try
     const mail = sendMail().then((ok) => ok || new Promise((go) => setTimeout(go, 1500)).then(sendMail));
