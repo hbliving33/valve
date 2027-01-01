@@ -216,8 +216,8 @@ if (form) {
     if (mailed) { location.href = "thank-you.html"; return; }   // "thank you" only when the email really went out
     status.className = "no";
     status.textContent = saved
-      ? "We saved your message, but our email alert failed.  Please also write to info@valvepartners.com, so we see it right away."
-      : "Sorry, the message didn't go through.  Please try again in a minute, or write to info@valvepartners.com.";
+      ? "We saved your message, but our email alert failed.  Please also email info@valvepartners.com, so we see it right away."
+      : "Sorry, the message didn't go through.  Please try again in a minute, or email info@valvepartners.com.";
   });
 }
 
